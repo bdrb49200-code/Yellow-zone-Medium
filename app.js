@@ -128,6 +128,7 @@ function productCard(p){
 }
 function catalog(){
  let products=data.sm_products.filter(p=>{
+   if(p.published===false)return false;
    const equipment=['home_school','center_halls'].includes(p.group_key);
    const groupMatch=groupFilter==='all'||(groupFilter==='spares'?!equipment:p.group_key===groupFilter);
    const homeMatch=route()!=='home'||equipment;
@@ -166,153 +167,9 @@ function render(){const r=route();if(r==='home'){filter='all';groupFilter='all';
 ['تدريب فريق العمل','Staff training','تأهيل وتدريب الموظفين على إدارة وتشغيل المراكز الترفيهية بكفاءة.','Staff training for efficient operation.'],
 ['استشارات ترفيهية مجانية','Free entertainment consultancy','تقديم استشارات متخصصة في مجال الترفيه لدعم أصحاب المشاريع والمستثمرين.','Free specialized entertainment consultancy.'],
 ['التسويق والحملات الإعلانية','Marketing & advertising','إعداد وتنفيذ حملة إعلانية احترافية لدعم انطلاقة المشروع وتعزيز انتشاره.','Professional marketing and advertising campaigns.']
-];html=`<section class="panel servicesPage"><h1>${esc(field(p,'title'))}</h1><p class="servicesIntro">${esc(field(p,'body'))}</p><div class="servicesGrid">${cards.map((c,i)=>`<article class="serviceCard"><span>${String(i+1).padStart(2,'0')}</span><h3>${t(c[0],c[1])}</h3><p>${t(c[2],c[3])}</p></article>`).join('')}</div></section>`}else if(p&&p.slug==='about'){html=`<section class="panel aboutPage"><div class="aboutTitle"><span></span><h1>${esc(field(p,'title'))}</h1><span></span></div><p>${esc(field(p,'body'))}</p></section>`}else html=p?`<section class="panel"><h1>${esc(field(p,'title'))}</h1>${p.image?`<img class="pageImage" src="${esc(safeURL(p.image))}" alt="${esc(field(p,'title'))}"><small>${t('تصور توضيحي للتجهيزات','Illustrative equipment concept')}</small>`:''}<p>${esc(field(p,'body'))}</p></section>`:t('الصفحة غير موجودة','Page not found')}else if(r.startsWith('product/')){const p=data.sm_products.find(p=>p.id===r.slice(8));if(p){const gallery=[p.image,...(Array.isArray(p.gallery)?p.gallery:[])].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i),pct=discountPct(p),known=hasPrice(p),price=unitPrice(p);html=`<section class="panel productDetail">${pct?`<div class="discountRibbon detailDiscount">${t('خصم','OFF')} ${pct}%</div>`:''}${gallery.length?`<button type="button" class="detailImageZoomTrigger" data-zoom-current aria-label="${t('تكبير الصورة','Zoom image')}"><img id="detailImage" src="${esc(safeURL(gallery[0]))}" alt="${esc(field(p,'name'))}"><span class="detailZoomHint">${t('اضغط للتكبير','Tap to zoom')}</span></button>${gallery.length>1?`<div class="productThumbs">${gallery.map((u,i)=>`<button type="button" data-product-image="${esc(safeURL(u))}" class="${i===0?'active':''}"><img src="${esc(safeURL(u))}" alt=""></button>`).join('')}</div>`:''}`:''}<span class="detailProductNumber">#${productNumber(p)}</span>${dimensionsLine(p)}<h1>${esc(field(p,'name'))}</h1><p>${esc(field(p,'description'))}</p>${field(p,'options')?`<div class="productOptions"><strong>${t('الخيارات المتاحة','Available options')}</strong><p>${esc(field(p,'options'))}</p></div>`:''}<div class="detailPrice">${known?(pct?`<span class="oldPrice">${money(Number(p.price)||0)}</span><strong class="price">${money(price)}</strong>`:`<strong class="price">${money(price)}</strong>`):`<strong class="price requestPrice">${t('السعر عند الطلب','Price on request')}</strong>`}${known?`<span>${esc(field(p,'unit'))}</span>`:''}</div><button class="primary" data-add="${p.id}">${t('أضف للطلب','Add to request')}</button></section>`}else html=t('المنتج غير متاح','Product unavailable')}$('#view').innerHTML=html;requestAnimationFrame(()=>{setupRevealAnimations();setupOrderType();});}
+];html=`<section class="panel servicesPage"><h1>${esc(field(p,'title'))}</h1><p class="servicesIntro">${esc(field(p,'body'))}</p><div class="servicesGrid">${cards.map((c,i)=>`<article class="serviceCard"><span>${String(i+1).padStart(2,'0')}</span><h3>${t(c[0],c[1])}</h3><p>${t(c[2],c[3])}</p></article>`).join('')}</div></section>`}else if(p&&p.slug==='about'){html=`<section class="panel aboutPage"><div class="aboutTitle"><span></span><h1>${esc(field(p,'title'))}</h1><span></span></div><p>${esc(field(p,'body'))}</p></section>`}else html=p?`<section class="panel"><h1>${esc(field(p,'title'))}</h1>${p.image?`<img class="pageImage" src="${esc(safeURL(p.image))}" alt="${esc(field(p,'title'))}"><small>${t('تصور توضيحي للتجهيزات','Illustrative equipment concept')}</small>`:''}<p>${esc(field(p,'body'))}</p></section>`:t('الصفحة غير موجودة','Page not found')}else if(r.startsWith('product/')){const p=data.sm_products.find(p=>p.id===r.slice(8)&&p.published!==false);if(p){const gallery=[p.image,...(Array.isArray(p.gallery)?p.gallery:[])].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i),pct=discountPct(p),known=hasPrice(p),price=unitPrice(p);html=`<section class="panel productDetail">${pct?`<div class="discountRibbon detailDiscount">${t('خصم','OFF')} ${pct}%</div>`:''}${gallery.length?`<img id="detailImage" src="${esc(safeURL(gallery[0]))}" alt="${esc(field(p,'name'))}">${gallery.length>1?`<div class="productThumbs">${gallery.map((u,i)=>`<button type="button" data-product-image="${esc(safeURL(u))}" class="${i===0?'active':''}"><img src="${esc(safeURL(u))}" alt=""></button>`).join('')}</div>`:''}`:''}<span class="detailProductNumber">#${productNumber(p)}</span>${dimensionsLine(p)}<h1>${esc(field(p,'name'))}</h1><p>${esc(field(p,'description'))}</p>${field(p,'options')?`<div class="productOptions"><strong>${t('الخيارات المتاحة','Available options')}</strong><p>${esc(field(p,'options'))}</p></div>`:''}<div class="detailPrice">${known?(pct?`<span class="oldPrice">${money(Number(p.price)||0)}</span><strong class="price">${money(price)}</strong>`:`<strong class="price">${money(price)}</strong>`):`<strong class="price requestPrice">${t('السعر عند الطلب','Price on request')}</strong>`}${known?`<span>${esc(field(p,'unit'))}</span>`:''}</div><button class="primary" data-add="${p.id}">${t('أضف للطلب','Add to request')}</button></section>`}else html=t('المنتج غير متاح','Product unavailable')}$('#view').innerHTML=html;requestAnimationFrame(()=>{setupRevealAnimations();setupOrderType();});}
 
-/* PRODUCT_ZOOM_2026_12 */
-let productZoomState={scale:1,x:0,y:0,pointers:new Map(),pinch:null};
-
-function ensureProductZoom(){
- let overlay=document.getElementById('productZoomOverlay');
- if(overlay)return overlay;
-
- overlay=document.createElement('div');
- overlay.id='productZoomOverlay';
- overlay.className='productZoomOverlay';
- overlay.hidden=true;
-
- overlay.innerHTML=`<div class="productZoomStage" id="productZoomStage">
-   <img id="productZoomImage" alt="">
-   <div class="productZoomControls">
-    <button type="button" data-pz="minus" aria-label="-">−</button>
-    <button type="button" data-pz="reset">100%</button>
-    <button type="button" data-pz="plus" aria-label="+">+</button>
-    <button type="button" class="productZoomClose" data-pz="close" aria-label="${t('إغلاق','Close')}">×</button>
-   </div>
-   <div class="productZoomHelp">${t('حرّك الصورة بإصبعك واستخدم إصبعين للتكبير','Drag to move • pinch with two fingers to zoom')}</div>
-  </div>`;
-
- document.body.appendChild(overlay);
-
- const stage=overlay.querySelector('#productZoomStage');
- const img=overlay.querySelector('#productZoomImage');
-
- const apply=()=>{
-  const s=productZoomState;
-  img.style.transform=`translate3d(${s.x}px,${s.y}px,0) scale(${s.scale})`;
-  overlay.querySelector('[data-pz="reset"]').textContent=Math.round(s.scale*100)+'%';
- };
-
- const clamp=v=>Math.max(1,Math.min(7,v));
-
- const reset=()=>{
-  productZoomState.scale=1;
-  productZoomState.x=0;
-  productZoomState.y=0;
-  productZoomState.pointers.clear();
-  productZoomState.pinch=null;
-  apply();
- };
-
- const zoomBy=factor=>{
-  productZoomState.scale=clamp(productZoomState.scale*factor);
-  if(productZoomState.scale===1){
-   productZoomState.x=0;
-   productZoomState.y=0;
-  }
-  apply();
- };
-
- overlay.addEventListener('click',e=>{
-  const btn=e.target.closest('[data-pz]');
-  if(btn){
-   const action=btn.dataset.pz;
-   if(action==='close'){
-    overlay.hidden=true;
-    document.body.classList.remove('productZoomOpen');
-    reset();
-   }else if(action==='plus'){
-    zoomBy(1.3);
-   }else if(action==='minus'){
-    zoomBy(1/1.3);
-   }else if(action==='reset'){
-    reset();
-   }
-   return;
-  }
-  if(e.target===overlay){
-   overlay.hidden=true;
-   document.body.classList.remove('productZoomOpen');
-   reset();
-  }
- });
-
- stage.addEventListener('wheel',e=>{
-  e.preventDefault();
-  zoomBy(e.deltaY<0?1.18:1/1.18);
- },{passive:false});
-
- stage.addEventListener('dblclick',e=>{
-  e.preventDefault();
-  productZoomState.scale>1?reset():zoomBy(2);
- });
-
- stage.addEventListener('pointerdown',e=>{
-  stage.setPointerCapture?.(e.pointerId);
-  productZoomState.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-
-  if(productZoomState.pointers.size===2){
-   const p=[...productZoomState.pointers.values()];
-   productZoomState.pinch={
-    distance:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),
-    scale:productZoomState.scale
-   };
-  }
- });
-
- stage.addEventListener('pointermove',e=>{
-  if(!productZoomState.pointers.has(e.pointerId))return;
-
-  const prev=productZoomState.pointers.get(e.pointerId);
-  productZoomState.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-
-  if(productZoomState.pointers.size>=2){
-   const p=[...productZoomState.pointers.values()].slice(0,2);
-   const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-
-   if(productZoomState.pinch?.distance){
-    productZoomState.scale=clamp(productZoomState.pinch.scale*(d/productZoomState.pinch.distance));
-    apply();
-   }
-  }else if(productZoomState.scale>1){
-   productZoomState.x+=e.clientX-prev.x;
-   productZoomState.y+=e.clientY-prev.y;
-   apply();
-  }
- });
-
- const pointerEnd=e=>{
-  productZoomState.pointers.delete(e.pointerId);
-  if(productZoomState.pointers.size<2)productZoomState.pinch=null;
- };
-
- stage.addEventListener('pointerup',pointerEnd);
- stage.addEventListener('pointercancel',pointerEnd);
-
- overlay._pzReset=reset;
- return overlay;
-}
-
-function openProductZoom(src){
- if(!src)return;
- const overlay=ensureProductZoom();
- const img=overlay.querySelector('#productZoomImage');
- overlay._pzReset?.();
- img.src=src;
- overlay.hidden=false;
- document.body.classList.add('productZoomOpen');
-}
-
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.zoomCurrent!==undefined){const img=$('#detailImage');if(img)openProductZoom(img.currentSrc||img.src);return;}if(b.dataset.authMode){authMode=b.dataset.authMode;render();return}if(b.dataset.center){showCenter(b.dataset.center);return}if(b.dataset.productImage){const main=$('#detailImage');if(main){main.src=b.dataset.productImage;document.querySelectorAll('[data-product-image]').forEach(x=>x.classList.toggle('active',x===b));}return}if(b.dataset.galleryIndex){galleryIndex=Number(b.dataset.galleryIndex)-1;showCenter(galleryCenter);return}if(b.dataset.route){if(b.dataset.route==='home'){filter='all';groupFilter='all';featured=false;}if(b.closest('#bottom'))bounceElement(b);close();go(b.dataset.route)}if(b.dataset.add){playAddBurst(b);cart[b.dataset.add]=Math.min(100000,(Number(cart[b.dataset.add])||0)+1);persist();toast(t('أُضيف للسلة','Added to cart'))}if(b.dataset.fav){favs=favs.includes(b.dataset.fav)?favs.filter(x=>x!==b.dataset.fav):[...favs,b.dataset.fav];persist();render()}if(b.dataset.filter){filter=b.dataset.filter;groupFilter='all';featured=false;go('products')}if(b.dataset.groupFilter){filter=b.dataset.groupFilter==='spares'?'all':'games';groupFilter=b.dataset.groupFilter;featured=false;close();go('products')}if(b.dataset.featured){featured=!featured;render()}if(b.dataset.remove){delete cart[b.dataset.remove];persist();refreshCart()}if(b.dataset.delta){cart[b.dataset.id]=Math.max(1,Math.min(100000,Number(cart[b.dataset.id])+Number(b.dataset.delta)));persist();refreshCart()}switch(b.dataset.action){case'menu':open(t('الأقسام','Categories'),`<div class="menuList">${[['products','كل المنتجات','All products'],['products-home','تجهيزات غرف ألعاب المنازل والمدارس','Home & school playroom equipment'],['products-centers','تجهيزات صالات الألعاب (المراكز)','Play-centre equipment'],['products-spares','قطع الغيار','Spare parts'],['centers','المراكز وأعمالنا','Projects & centres'],['page/about','من نحن','About'],['page/services','خدماتنا','Services'],['page/terms','شروط الطلب','Order terms'],['contact','تواصل معنا','Contact']].map(([r,a,en])=>r==='products-home'?`<button data-group-filter="home_school">${t(a,en)}</button>`:r==='products-centers'?`<button data-group-filter="center_halls">${t(a,en)}</button>`:r==='products-spares'?`<button data-group-filter="spares">${t(a,en)}</button>`:`<button data-route="${r}">${t(a,en)}</button>`).join('')}</div>`);break;case'search':$('#searchPanel').hidden=!$('#searchPanel').hidden;if(!$('#searchPanel').hidden)$('#query').focus();break;case'cart':showCart();break;case'checkout':close();go('checkout');break;case'logout':await db.auth.signOut();session=null;render();break;case'orders':{const orders=await list('sm_orders');$('#myOrders').innerHTML=orders.map(o=>`<section class="panel"><b>${esc(o.id)}</b><p>${esc(o.status)}</p><p>${esc(o.created_at)}</p></section>`).join('')||t('لا توجد طلبات','No orders yet');break}}}catch(err){toast(err.message)}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.authMode){authMode=b.dataset.authMode;render();return}if(b.dataset.center){showCenter(b.dataset.center);return}if(b.dataset.productImage){const main=$('#detailImage');if(main){main.src=b.dataset.productImage;document.querySelectorAll('[data-product-image]').forEach(x=>x.classList.toggle('active',x===b));}return}if(b.dataset.galleryIndex){galleryIndex=Number(b.dataset.galleryIndex)-1;showCenter(galleryCenter);return}if(b.dataset.route){if(b.dataset.route==='home'){filter='all';groupFilter='all';featured=false;}if(b.closest('#bottom'))bounceElement(b);close();go(b.dataset.route)}if(b.dataset.add){playAddBurst(b);cart[b.dataset.add]=Math.min(100000,(Number(cart[b.dataset.add])||0)+1);persist();toast(t('أُضيف للسلة','Added to cart'))}if(b.dataset.fav){favs=favs.includes(b.dataset.fav)?favs.filter(x=>x!==b.dataset.fav):[...favs,b.dataset.fav];persist();render()}if(b.dataset.filter){filter=b.dataset.filter;groupFilter='all';featured=false;go('products')}if(b.dataset.groupFilter){filter=b.dataset.groupFilter==='spares'?'all':'games';groupFilter=b.dataset.groupFilter;featured=false;close();go('products')}if(b.dataset.featured){featured=!featured;render()}if(b.dataset.remove){delete cart[b.dataset.remove];persist();refreshCart()}if(b.dataset.delta){cart[b.dataset.id]=Math.max(1,Math.min(100000,Number(cart[b.dataset.id])+Number(b.dataset.delta)));persist();refreshCart()}switch(b.dataset.action){case'menu':open(t('الأقسام','Categories'),`<div class="menuList">${[['products','كل المنتجات','All products'],['products-home','تجهيزات غرف ألعاب المنازل والمدارس','Home & school playroom equipment'],['products-centers','تجهيزات صالات الألعاب (المراكز)','Play-centre equipment'],['products-spares','قطع الغيار','Spare parts'],['centers','المراكز وأعمالنا','Projects & centres'],['page/about','من نحن','About'],['page/services','خدماتنا','Services'],['page/terms','شروط الطلب','Order terms'],['contact','تواصل معنا','Contact']].map(([r,a,en])=>r==='products-home'?`<button data-group-filter="home_school">${t(a,en)}</button>`:r==='products-centers'?`<button data-group-filter="center_halls">${t(a,en)}</button>`:r==='products-spares'?`<button data-group-filter="spares">${t(a,en)}</button>`:`<button data-route="${r}">${t(a,en)}</button>`).join('')}</div>`);break;case'search':$('#searchPanel').hidden=!$('#searchPanel').hidden;if(!$('#searchPanel').hidden)$('#query').focus();break;case'cart':showCart();break;case'checkout':close();go('checkout');break;case'logout':await db.auth.signOut();session=null;render();break;case'orders':{const orders=await list('sm_orders');$('#myOrders').innerHTML=orders.map(o=>`<section class="panel"><b>${esc(o.id)}</b><p>${esc(o.status)}</p><p>${esc(o.created_at)}</p></section>`).join('')||t('لا توجد طلبات','No orders yet');break}}}catch(err){toast(err.message)}});
 document.addEventListener('change',e=>{if(e.target.dataset.qty){const n=Number(e.target.value);if(!Number.isInteger(n)||n<1||n>100000){e.target.value=cart[e.target.dataset.qty];return}cart[e.target.dataset.qty]=n;persist();refreshCart()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='orderForm')return;e.preventDefault();if(loading)return;loading=true;const button=e.target.querySelector('button.primary');if(button)button.disabled=true;try{if(!db)throw Error(t('الربط غير مفعّل','Not connected'));if(!Object.keys(cart).length)throw Error(t('السلة فارغة','Cart is empty'));const fd=new FormData(e.target),payload=Object.fromEntries(fd);delete payload.accepted;const type=payload.customer_type||'business';if(type==='individual'){payload.individual_phone=SM.saPhone(payload.individual_phone);if(!payload.individual_name||String(payload.individual_name).trim().length<2)throw Error(t('اكتب الاسم','Enter your name'));if(!payload.individual_phone)throw Error(t('اكتب رقم جوال سعودي صحيح يبدأ بـ 05','Enter a valid Saudi mobile number starting with 05'));payload.phone=payload.individual_phone;payload.contact_name=payload.individual_name;payload.company='';delete payload.tax_number;delete payload.national_address;delete payload.recipient_name;delete payload.recipient_phone;}else{payload.recipient_phone=SM.saPhone(payload.recipient_phone);if(!payload.company||String(payload.company).trim().length<2)throw Error(t('اكتب اسم المؤسسة','Enter the business name'));if(!payload.contact_name||String(payload.contact_name).trim().length<2)throw Error(t('اكتب اسم المسؤول','Enter the contact person'));if(!payload.recipient_phone)throw Error(t('اكتب رقم جوال سعودي صحيح يبدأ بـ 05','Enter a valid Saudi mobile number starting with 05'));payload.phone=payload.recipient_phone;}payload.email='';const id=crypto.randomUUID();const items=Object.entries(cart).map(([product_id,quantity])=>({product_id,quantity}));const {error}=await db.rpc('sm_submit_order',{p_id:id,p_contact:payload,p_items:items});if(error)throw error;cart={};persist();$('#view').innerHTML=`<section class="panel"><h1>${t('تم استلام طلب عرض السعر','Quotation request received')}</h1><p>${t('رقم الطلب','Request ID')}: ${esc(id)}</p><p>${t('سيُراجع الطلب قبل التواصل معك.','Your request will be reviewed before we contact you.')}</p></section>`;}catch(err){const el=$('#orderError');if(el)el.textContent=err.message;else toast(err.message)}finally{loading=false;if(button&&button.isConnected)button.disabled=false}});
 $('#closeDialog').onclick=close;$('#language').onclick=()=>{lang=lang==='ar'?'en':'ar';write('sm-language',lang);close();render()};$('#query').oninput=()=>go('products');$('#category').onchange=e=>{filter=e.target.value;go('products')};$('#sort').onchange=()=>go('products');window.addEventListener('hashchange',render);
